@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#244c40">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="用愛心續訪">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>用愛心續訪紀錄</title>
+<style>
+:root{--green:#244c40;--green2:#39715b;--bg:#f4f6f3;--card:#fff;--ink:#1e2923;--muted:#68766e;--line:#e1e8e2;--gold:#f4ead2;--red:#a64036}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{background:var(--green);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 18px}
+header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#dce9df;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 14px}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px}.stat b{font-size:24px;display:block;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;max-width:180px;background:transparent;color:var(--muted);border:0;padding:8px 2px;font-size:12px}nav button.active{color:var(--green);font-weight:700}
+button,.btn{border:0;border-radius:11px;background:var(--green);color:#fff;padding:12px 15px;font:inherit;cursor:pointer}button.secondary{background:#e8eee9;color:var(--green)}button.danger{background:#f7e8e6;color:var(--red)}button:disabled{opacity:.45}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ccd8cf;border-radius:10px;background:#fff;color:var(--ink);font:inherit;margin:5px 0 12px}textarea{min-height:82px;resize:vertical}label{display:block;font-size:13px;font-weight:650;color:#435349;margin-top:5px}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2{font-size:19px;margin:5px 0 12px}h3{font-size:16px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;border-radius:99px;background:#e8f1e9;color:#315d43;padding:4px 9px;font-size:11px}.pill.warn{background:#fff0d8;color:#855a17}.pill.gray{background:#ecefed;color:#59645d}
+.person{margin:9px 0;cursor:pointer}.person h3{margin:0}.person p{margin:5px 0 0}.section{margin:13px 0}.empty{text-align:center;padding:32px 12px;color:var(--muted)}.hidden{display:none!important}.timeline{border-left:2px solid #d7e2d9;margin:12px 0 12px 7px;padding-left:14px}.event{margin:0 0 15px}.event time{font-size:12px;color:var(--muted)}.event p{white-space:pre-wrap;margin:5px 0}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{flex:1;min-width:110px}.notice{background:#fff7e7;border:1px solid #f0dfb8;border-radius:12px;padding:11px;font-size:13px;color:#70551f;margin:10px 0}.small{font-size:12px}.overlay{position:fixed;inset:0;background:#f4f6f3;z-index:20;display:flex;align-items:center;justify-content:center;padding:22px}.lockbox{width:min(100%,390px);background:white;border:1px solid var(--line);border-radius:18px;padding:22px}.lockbox h2{color:var(--green)}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#263a30;color:white;padding:10px 15px;border-radius:99px;z-index:30;font-size:13px}
+@media(min-width:600px){main{padding:22px}.stats{gap:13px}.stat{padding:17px}}
+</style>
+</head>
+<body>
+<header><h1>用愛心續訪紀錄</h1><p>用心記錄每一次交談，持續關心每一位感興趣的人</p></header>
+<main>
+<section id="dashboard">
+<div class="stats"><div class="stat"><b id="countAll">0</b><span>感興趣者</span></div><div class="stat"><b id="countDue">0</b><span>到期續訪</span></div><div class="stat"><b id="countStudy">0</b><span>定期研讀中</span></div></div>
+<div class="between"><h2>續訪名單</h2><button id="newBtn">＋ 新增</button></div>
+<input id="search" placeholder="搜尋姓名、地點或主題">
+<div id="peopleList"></div>
+</section>
+<section id="formView" class="hidden">
+<div class="between"><h2 id="formTitle">新增感興趣者</h2><button class="secondary" id="cancelForm">返回</button></div>
+<form id="personForm">
+<label>姓名／稱呼 *</label><input name="name" required maxlength="80" placeholder="例如：王先生">
+<label>聯絡電話（選填）</label><input name="phone" type="tel" maxlength="40">
+<label>地址／續訪地點</label><input name="address" maxlength="240" placeholder="街道、門牌或方便辨識的地點">
+<label>初次接觸日期</label><input name="firstDate" type="date">
+<label>感興趣的聖經主題</label><textarea name="interest" placeholder="例如：家庭、苦難、未來的希望"></textarea>
+<label>初次交談內容</label><textarea name="firstTalk" placeholder="今天談了什麼？對方分享了哪些想法？"></textarea>
+<label>使用的經文</label><input name="firstScripture" placeholder="例如：約翰福音 3:16">
+<label>對方的反應</label><textarea name="firstReaction"></textarea>
+<label>下次續訪想談的內容</label><textarea name="nextTopic"></textarea>
+<label>預定續訪日期</label><input name="nextDate" type="date">
+<label>聖經課程進度</label><select name="course"><option>尚未開始</option><option>已邀請聖經課程</option><option>已開始聖經課程</option><option>定期研讀中</option><option>暫停研讀</option></select>
+<button type="submit" style="width:100%">儲存資料</button>
+</form>
+</section>
+<section id="detailView" class="hidden"></section>
+<section id="settingsView" class="hidden">
+<h2>備份與設定</h2>
+<div class="card section"><h3>資料備份</h3><p class="muted">備份檔包含感興趣者資料及所有續訪歷程。請將檔案存放在安全的位置。</p><div class="toolbar"><button id="exportBtn">匯出備份</button><button class="secondary" id="importBtn">匯入還原</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden"></div>
+<div class="card section"><h3>Face ID／裝置生物辨識</h3><p class="muted">在支援 WebAuthn 的 HTTPS 網址及 iPhone Safari 主畫面 App 中，可註冊裝置驗證。若無法使用，請設定備用密碼。此功能需在正式 HTTPS 網址測試。</p><div class="toolbar"><button id="bioSetup">設定 Face ID</button><button class="secondary" id="bioRemove">移除生物辨識</button></div><p id="bioStatus" class="muted"></p></div>
+<div class="card section"><h3>備用密碼</h3><p class="muted">設定或更改本機開啟密碼。資料目前儲存在此裝置的瀏覽器本機資料庫。</p><label>新密碼（至少 6 位）</label><input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"><button id="pinSet">設定密碼</button></div>
+<div class="card section"><h3>續訪提醒</h3><p class="muted">可開啟通知權限。PWA 的通知是否能準時送達，取決於 iOS 版本、安裝方式及推播服務；本版也會在開啟 App 時顯示到期名單。</p><button id="notifyBtn">啟用通知權限</button><p id="notifyStatus" class="muted"></p></div>
+<div class="notice">隱私提醒：請只記錄續訪所需資訊。不要在共用裝置上保留未受保護的個人資料，並定期匯出備份。</div>
+</section>
+</main>
+<nav><button class="active" data-tab="dashboard">⌂<br>名單</button><button data-tab="formView">＋<br>新增</button><button data-tab="settingsView">⚙<br>設定／備份</button></nav>
+<div id="lockOverlay" class="overlay hidden"><div class="lockbox"><h2>用愛心續訪紀錄</h2><p class="muted">請使用裝置生物辨識或備用密碼解鎖。</p><button id="bioUnlock" style="width:100%;margin-bottom:10px">使用 Face ID／裝置驗證</button><input id="unlockPin" type="password" inputmode="numeric" placeholder="輸入備用密碼"><button id="pinUnlock" style="width:100%">解鎖</button><p id="unlockError" class="muted"></p></div></div>
+<div id="toast" class="toast hidden"></div>
+<script>
+const DB='loveVisitDB', STORE='people', META='meta';
+let db, people=[], editingId=null, selectedId=null, locked=false;
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});if(!d.objectStoreNames.contains(META))d.createObjectStore(META,{keyPath:'key'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function reqPromise(r){return new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function allPeople(){return reqPromise(db.transaction(STORE).objectStore(STORE).getAll());}
+async function savePerson(p){return reqPromise(db.transaction(STORE,'readwrite').objectStore(STORE).put(p));}
+async function getMeta(key){return reqPromise(db.transaction(META).objectStore(META).get(key));}
+async function setMeta(key,value){return reqPromise(db.transaction(META,'readwrite').objectStore(META).put({key,value}));}
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2);
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2300);}
+function show(tab){['dashboard','formView','detailView','settingsView'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='dashboard')renderList();}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function badge(course){return `<span class="pill ${course==='暫停研讀'?'warn':''}">${esc(course||'尚未開始')}</span>`;}
+async function refresh(){people=await allPeople();renderList();updateStats();}
+function updateStats(){$('countAll').textContent=people.length;$('countDue').textContent=people.filter(p=>p.nextDate&&p.nextDate<=today()).length;$('countStudy').textContent=people.filter(p=>p.course==='定期研讀中').length;}
+function renderList(){const q=$('search').value.trim().toLowerCase();const arr=people.filter(p=>([p.name,p.address,p.interest].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.nextDate||'9999').localeCompare(b.nextDate||'9999'));$('peopleList').innerHTML=arr.length?arr.map(p=>`<div class="card person" data-id="${esc(p.id)}"><div class="between"><h3>${esc(p.name)}</h3>${badge(p.course)}</div><p class="muted">⌖ ${esc(p.address||'尚未填寫地點')}</p><p class="muted">下次續訪：${esc(p.nextDate||'尚未安排')}　·　交談 ${p.visits?.length||0} 次</p></div>`).join(''):'<div class="empty">目前還沒有紀錄<br>按「新增」建立第一位感興趣者。</div>';document.querySelectorAll('.person').forEach(el=>el.onclick=()=>openDetail(el.dataset.id));updateStats();}
+function formData(form){return Object.fromEntries(new FormData(form).entries());}
+function openForm(id=null){editingId=id;const f=$('personForm');f.reset();$('formTitle').textContent=id?'編輯感興趣者':'新增感興趣者';if(id){const p=people.find(x=>x.id===id);Object.entries(p).forEach(([k,v])=>{if(f.elements[k]&&typeof v==='string')f.elements[k].value=v;});}else{f.elements.firstDate.value=today();}show('formView');}
+$('personForm').onsubmit=async e=>{e.preventDefault();const d=formData(e.target);let p=editingId?people.find(x=>x.id===editingId):{id:uid(),createdAt:new Date().toISOString(),visits:[]};p={...p,...d,updatedAt:new Date().toISOString()};await savePerson(p);await refresh();toast('資料已儲存');show('dashboard');};
+async function openDetail(id){selectedId=id;const p=people.find(x=>x.id===id);if(!p)return;const visits=[...(p.visits||[])].sort((a,b)=>b.date.localeCompare(a.date));$('detailView').innerHTML=`<div class="between"><h2>${esc(p.name)}</h2>${badge(p.course)}</div><div class="card"><div class="between"><h3>基本資料</h3><button class="secondary" id="editPerson">編輯</button></div><p>電話：${esc(p.phone||'未填寫')}</p><p>地點：${esc(p.address||'未填寫')}</p>${p.address?`<a target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(p.address)}">在 Apple 地圖中開啟 ↗</a>`:''}<p>初次接觸：${esc(p.firstDate||'未填寫')}</p><p>感興趣主題：${esc(p.interest||'未填寫')}</p><p>初次交談：${esc(p.firstTalk||'未填寫')}</p><p>初次經文：${esc(p.firstScripture||'未填寫')}</p><p>初次反應：${esc(p.firstReaction||'未填寫')}</p><p>下次續訪：${esc(p.nextDate||'尚未安排')}</p><p>下次主題：${esc(p.nextTopic||'尚未安排')}</p></div><div class="between section"><h3>交談歷程（${visits.length}）</h3><button id="addVisit">＋ 新增續訪</button></div><div class="timeline">${visits.map(v=>`<div class="event"><time>${esc(v.date)}</time><p><b>${esc(v.talk||'')}</b></p><p>經文：${esc(v.scripture||'未填寫')}</p><p>對方反應：${esc(v.reaction||'未填寫')}</p><p>下次主題：${esc(v.nextTopic||'未安排')}</p><p>下次日期：${esc(v.nextDate||'未安排')}</p></div>`).join('')||'<p class="muted">尚無續訪紀錄。</p>'}</div><div class="toolbar"><button class="secondary" id="backList">返回名單</button><button class="danger" id="deletePerson">刪除資料</button></div>`;show('detailView');$('editPerson').onclick=()=>openForm(id);$('addVisit').onclick=()=>openVisitForm(id);$('backList').onclick=()=>show('dashboard');$('deletePerson').onclick=async()=>{if(confirm('確定刪除此人的全部資料及續訪歷程？此操作無法復原。')){await reqPromise(db.transaction(STORE,'readwrite').objectStore(STORE).delete(id));await refresh();show('dashboard');toast('已刪除');}};}
+function openVisitForm(id){const p=people.find(x=>x.id===id);$('detailView').innerHTML=`<div class="between"><h2>新增續訪紀錄</h2><button class="secondary" id="visitBack">返回</button></div><div class="card"><p><b>${esc(p.name)}</b></p><form id="visitForm"><label>交談日期</label><input name="date" type="date" value="${today()}" required><label>交談內容 *</label><textarea name="talk" required></textarea><label>使用的經文</label><input name="scripture" placeholder="例如：詩篇 37:10, 11"><label>對方的反應</label><textarea name="reaction"></textarea><label>下次續訪想談的內容</label><textarea name="nextTopic"></textarea><label>下次續訪日期</label><input name="nextDate" type="date"><button style="width:100%">儲存續訪紀錄</button></form></div>`;show('detailView');$('visitBack').onclick=()=>openDetail(id);$('visitForm').onsubmit=async e=>{e.preventDefault();const v=formData(e.target);const target=people.find(x=>x.id===id);target.visits=target.visits||[];target.visits.push(v);target.nextTopic=v.nextTopic;target.nextDate=v.nextDate;target.updatedAt=new Date().toISOString();await savePerson(target);await refresh();openDetail(id);toast('續訪紀錄已儲存');};}
+$('newBtn').onclick=()=>openForm();$('cancelForm').onclick=()=>show('dashboard');$('search').oninput=renderList;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>b.dataset.tab==='formView'?openForm():show(b.dataset.tab));
+$('exportBtn').onclick=async()=>{const payload={app:'用愛心續訪紀錄',version:1,exportedAt:new Date().toISOString(),people:await allPeople()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='用愛心續訪紀錄備份_'+today()+'.json';a.click();URL.revokeObjectURL(a.href);toast('備份檔已匯出');};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data.people))throw Error('格式不正確');if(!confirm(`備份內有 ${data.people.length} 筆資料。匯入會合併相同 ID，是否繼續？`))return;for(const p of data.people){if(!p.id||!p.name)continue;await savePerson(p);}await refresh();toast('資料還原完成');}catch(err){alert('無法匯入：'+err.message);}e.target.value='';};
+async function derivePin(pin,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);return [...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:180000,hash:'SHA-256'},key,256))].map(x=>x.toString(16).padStart(2,'0')).join('');}
+$('pinSet').onclick=async()=>{const pin=$('newPin').value;if(pin.length<6)return alert('密碼至少需要 6 位。');const salt=crypto.getRandomValues(new Uint8Array(16));await setMeta('pin',{salt:[...salt],hash:await derivePin(pin,salt)});$('newPin').value='';toast('備用密碼已設定');};
+async function pinCheck(pin){const o=await getMeta('pin');if(!o)return true;return await derivePin(pin,new Uint8Array(o.value.salt))===o.value.hash;}
+$('pinUnlock').onclick=async()=>{if(await pinCheck($('unlockPin').value)){locked=false;$('lockOverlay').classList.add('hidden');$('unlockError').textContent='';}else $('unlockError').textContent='密碼不正確。';};
+let bioId=null;
+function b64(a){return btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+$('bioSetup').onclick=async()=>{try{if(!window.PublicKeyCredential||!navigator.credentials)return alert('此瀏覽器不支援裝置生物辨識。請使用 HTTPS 網址及 Safari。');const challenge=crypto.getRandomValues(new Uint8Array(32));const cred=await navigator.credentials.create({publicKey:{challenge,rp:{name:'用愛心續訪紀錄'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'local-user',displayName:'本機使用者'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000,attestation:'none'}});bioId=b64(cred.rawId);await setMeta('bio',{id:bioId});$('bioStatus').textContent='已註冊裝置驗證。下次開啟可嘗試使用 Face ID。';toast('裝置驗證已註冊');}catch(e){alert('設定未完成：'+e.message+'。請確認使用 HTTPS、Safari，並已設定 Face ID。');}};
+$('bioRemove').onclick=async()=>{await setMeta('bio',null);$('bioStatus').textContent='已移除本機生物辨識設定。';toast('已移除');};
+async function bioUnlock(){const o=await getMeta('bio');if(!o?.value?.id)throw Error('尚未設定裝置驗證');const id=Uint8Array.from(atob(o.value.id.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));const assertion=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id}],userVerification:'required',timeout:60000}});const authData=new Uint8Array(assertion.response.authenticatorData);if(!(authData[32]&0x04))throw Error('裝置未回報使用者驗證成功');locked=false;$('lockOverlay').classList.add('hidden');}
+$('bioUnlock').onclick=async()=>{try{await bioUnlock();}catch(e){$('unlockError').textContent='生物辨識未成功，請使用備用密碼。';}};
+$('notifyBtn').onclick=async()=>{if(!('Notification'in window)){ $('notifyStatus').textContent='此環境不支援通知。';return;}const p=await Notification.requestPermission();$('notifyStatus').textContent=p==='granted'?'已允許通知。請留意：此版本會在開啟 App 時整理到期續訪，並非保證定時推播。':'尚未允許通知。';};
+async function init(){if(!('indexedDB'in window)){alert('此瀏覽器不支援本機資料庫。');return;}db=await openDB();await refresh();const pin=await getMeta('pin'),bio=await getMeta('bio');if(pin?.value||bio?.value){locked=true;$('lockOverlay').classList.remove('hidden');$('bioUnlock').classList.toggle('hidden',!bio?.value);}}
+init().catch(e=>alert('啟動失敗：'+e.message));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
